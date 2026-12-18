@@ -176,7 +176,8 @@ function calc(){
  // 사업화 자금 사업은 동시 수행 제한이 많아 가장 큰 1개만 금액에 넣음
  const g=L.filter(x=>x[2]).map(x=>x[1]); const others=L.filter(x=>!x[2]).reduce((s,x)=>s+x[1],0);
  const total=(g.length?Math.max(...g):0)+others;
- return {list:L, total, count:L.filter(x=>!x[3]).length}; // count: 태그 전용 제외
+ const smallBiz=A.age==='pre'?'해당 없음(예비창업자)':(small?'소상공인':'소상공인 아님');
+ return {list:L, total, count:L.filter(x=>!x[3]).length, smallBiz}; // count: 태그 전용 제외
 }
 function band(t){
  if(!t) return "상담에서 안내"; // 합계 0원은 금액 구간을 표시하지 않음
@@ -228,7 +229,7 @@ async function done(f, r){
   answers.biz=A.biz==='reg'?'등록':'예정';
   answers.open=A.open||'';
   answers.age=STAGES[A.age].name; // 기존 시트의 '업력' 칸 호환
-  const payload={source:'diagnosis',shop:f.shop.value.trim(),name:f.name.value.trim(),tel:f.tel.value.trim(),region:f.region.value,agree:f.ok.checked,website:f.website.value,answers,count:r.count,band:band(r.total),programs:r.list.map(x=>x[0]),bizStatus:answers.biz,openDate:answers.open,stage:STAGES[A.age].name};
+  const payload={source:'diagnosis',shop:f.shop.value.trim(),name:f.name.value.trim(),tel:f.tel.value.trim(),region:f.region.value,agree:f.ok.checked,website:f.website.value,answers,count:r.count,band:band(r.total),programs:r.list.map(x=>x[0]),bizStatus:answers.biz,openDate:answers.open,stage:STAGES[A.age].name,smallBiz:r.smallBiz};
   try{
    const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(payload)});
    const j=await res.json(); if(!j.ok) throw new Error(j.error||'fail');
