@@ -45,20 +45,20 @@ button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1p
 <form id="f" autocomplete="off">
   <div class="f"><label for="co">회사 이름 (화면 표시용)</label><input id="co" placeholder="예: OO설비"></div>
   <div class="row">
-    <div class="f"><label for="rg">사업장 지역</label><select id="rg"><option value="busan">부산</option><option value="etc">그 외 지역</option></select></div>
-    <div class="f"><label for="fm">형태</label><select id="fm"><option value="corp">법인</option><option value="ind">개인</option></select></div>
+    <div class="f"><label for="rg">사업장 지역</label><select id="rg"><option value="">선택</option><option value="busan">부산</option><option value="etc">그 외 지역</option></select></div>
+    <div class="f"><label for="fm">형태</label><select id="fm"><option value="">선택</option><option value="corp">법인</option><option value="ind">개인</option></select></div>
   </div>
   <div class="row">
-    <div class="f"><label for="yr">업력 (년)</label><input id="yr" type="number" min="0" step="1" value="9"></div>
-    <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1" value="2"></div>
+    <div class="f"><label for="yr">업력 (년)</label><input id="yr" type="number" min="0" step="1" placeholder="예: 3"></div>
+    <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1" placeholder="예: 2"></div>
   </div>
   <div class="row">
-    <div class="f"><label for="ind">주업종</label><select id="ind"><option value="mfg">제조업 (업소용 설비 수리 포함 가능)</option><option value="con">건설업 (설비·배관 공사)</option><option value="food">음식점·카페</option><option value="svc" selected>서비스·기타</option></select></div>
-    <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5" value="3.5"></div>
+    <div class="f"><label for="ind">주업종</label><select id="ind"><option value="">선택</option><option value="mfg">제조업 (업소용 설비 수리 포함 가능)</option><option value="con">건설업 (설비·배관 공사)</option><option value="food">음식점·카페</option><option value="svc">서비스·기타</option></select></div>
+    <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5" placeholder="예: 3"></div>
   </div>
-  <div class="f"><label for="on">온라인 창구</label><select id="on"><option value="none">아직 없음</option><option value="svc">서비스 예약 가능 (네이버 예약 등)</option><option value="goods">상품 온라인 판매</option></select></div>
+  <div class="f"><label for="on">온라인 창구</label><select id="on"><option value="">선택</option><option value="none">아직 없음</option><option value="svc">서비스 예약 가능 (네이버 예약 등)</option><option value="goods">상품 온라인 판매</option></select></div>
   <fieldset><legend>관심 분야</legend><div class="chips">
-    <label><input type="checkbox" id="i1" checked>홍보·마케팅</label>
+    <label><input type="checkbox" id="i1">홍보·마케팅</label>
     <label><input type="checkbox" id="i2">설비·작업장</label>
     <label><input type="checkbox" id="i3">새 서비스 개발</label>
   </div></fieldset>
@@ -113,7 +113,7 @@ const P=[
  r:c=>{if(!small(c))return['no',['상시 근로자 수가 소상공인 기준을 넘습니다']];
   const w=['소상공인 기준을 충족합니다','서비스 예약이 가능한 소상공인도 대상입니다'];let s='ok';
   if(c.on==='none'){s='chk';w.push('온라인 예약·판매 창구를 먼저 만들어야 합니다')}
-  if(c.fm==='corp'){s='chk';w.push('법인 신청 가능 여부는 공고로 확인합니다')}
+  if($('fm').value===''||c.fm==='corp'){s='chk';w.push('법인 신청 가능 여부는 공고로 확인합니다')}
   return[s,w]}},
 {n:'소상공인 온라인판로 · 상세페이지 제작',sup:'상품 촬영과 상세페이지',amt:'국비 90%, 메뉴판 사업 합산 최대 600만원',when:'2026년 3월, 5~6월 등 차수별',url:'https://fanfandaero.kr',tag:'i1',
  r:c=>{if(!small(c))return['no',['소상공인 기준을 넘습니다']];
@@ -157,7 +157,14 @@ const card=(p,s,w)=>`<article class="card ${s}"><div class="top"><h3>${esc(p.n)}
 <a href="${esc(p.url)}" target="_blank" rel="noopener">공고 보러 가기</a></article>`;
 
 function run(){
-  const c={rg:$('rg').value,fm:$('fm').value,yr:+$('yr').value||0,st:+$('st').value||0,ind:$('ind').value,rv:+$('rv').value||0,on:$('on').value,i1:$('i1').checked,i2:$('i2').checked,i3:$('i3').checked};
+  const need=['rg','yr','st','ind'].filter(i=>$(i).value==='');
+  if(need.length){
+    $('ga').innerHTML='<p>지역, 업력, 상시 근로자, 주업종을 입력하면 결과가 나옵니다.</p>';
+    $('gw').innerHTML='';$('gn').innerHTML='';
+    $('na').textContent=$('nw').textContent=$('nn').textContent='0';
+    $('hd').textContent='조건을 입력해 주세요';return;
+  }
+  const c={rg:$('rg').value,fm:$('fm').value||'ind',yr:+$('yr').value||0,st:+$('st').value||0,ind:$('ind').value,rv:+$('rv').value||0,on:$('on').value||'none',i1:$('i1').checked,i2:$('i2').checked,i3:$('i3').checked};
   const out={ok:[],chk:[],no:[]};
   for(const p of P){const[s,w]=p.r(c);out[s].push({p,s,w,pri:p.tag&&c[p.tag]?0:1})}
   for(const k in out)out[k].sort((a,b)=>a.pri-b.pri);
