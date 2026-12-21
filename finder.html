@@ -43,18 +43,18 @@ button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1p
 </style>
 <main>
 <form id="f" autocomplete="off">
-  <div class="f"><label for="co">회사 이름 (화면 표시용)</label><input id="co" placeholder="예: OO설비"></div>
+  <div class="f"><label for="co">회사 이름 (화면 표시용)</label><input id="co"></div>
   <div class="row">
     <div class="f"><label for="rg">사업장 지역</label><select id="rg"><option value="">선택</option><option value="busan">부산</option><option value="etc">그 외 지역</option></select></div>
     <div class="f"><label for="fm">형태</label><select id="fm"><option value="">선택</option><option value="corp">법인</option><option value="ind">개인</option></select></div>
   </div>
   <div class="row">
-    <div class="f"><label for="yr">업력 (년)</label><input id="yr" type="number" min="0" step="1" placeholder="예: 3"></div>
-    <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1" placeholder="예: 2"></div>
+    <div class="f"><label for="yr">업력 (년)</label><input id="yr" type="number" min="0" step="1"></div>
+    <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1"></div>
   </div>
   <div class="row">
     <div class="f"><label for="ind">주업종</label><select id="ind"><option value="">선택</option><option value="mfg">제조업 (업소용 설비 수리 포함 가능)</option><option value="con">건설업 (설비·배관 공사)</option><option value="food">음식점·카페</option><option value="svc">서비스·기타</option></select></div>
-    <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5" placeholder="예: 3"></div>
+    <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5"></div>
   </div>
   <div class="f"><label for="on">온라인 창구</label><select id="on"><option value="">선택</option><option value="none">아직 없음</option><option value="svc">서비스 예약 가능 (네이버 예약 등)</option><option value="goods">상품 온라인 판매</option></select></div>
   <fieldset><legend>관심 분야</legend><div class="chips">
