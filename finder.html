@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헬리노바 지원사업 진단</title>
+<meta name="claude:search" content="기업 조건을 입력하면 정부지원사업을 추천, 확인 필요, 해당 없음으로 나눠 보여주는 진단 도구입니다. 지역, 업력, 직원 수, 업종, 매출, 온라인 창구, 관심 분야를 고르면 사업별 이유와 지원 내용, 접수 시기, 원문 링크가 카드로 나옵니다. 짙은 청록과 베이지 색의 상담용 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4EFE8,#0b2328);--ink:light-dark(#14262a,#ece6dd);--teal:#0D353D;--sand:#C1AD97;--card:light-dark(#fff,#123139);--line:light-dark(#e3dad0,#24454d);--mute:light-dark(#5e6b6d,#a9b5b4);--ok:light-dark(#1f6b4f,#7fd1ad);--warn:light-dark(#8a5a12,#f0c27a);--no:light-dark(#8b8b8b,#7b8a8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--teal);color:#F4EFE8;padding:28px 20px 24px}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:700}
+header p{margin:0;color:var(--sand);font-size:15px}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--sand);font-size:15px}
+</style>
+<header><div class="in"><div><div class="brand">HELINOVA</div><h1>우리 회사에 맞는 지원사업</h1></div><p>조건을 고르면 바로 걸러집니다</p></div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+@media(min-width:861px){form{position:sticky;top:16px}}
+label,legend{font-size:14px;font-weight:600;color:var(--mute)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--sand);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;color:var(--ink);font-weight:500;cursor:pointer}
+.chips input{width:auto;min-height:0}
+.chips label:has(input:checked){background:var(--teal);color:#F4EFE8;border-color:var(--teal)}
+.f{display:grid;gap:6px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+</style>
+<main>
+<form id="f" autocomplete="off">
+  <div class="f"><label for="co">회사 이름 (화면 표시용)</label><input id="co" placeholder="예: OO설비"></div>
+  <div class="row">
+    <div class="f"><label for="rg">사업장 지역</label><select id="rg"><option value="busan">부산</option><option value="etc">그 외 지역</option></select></div>
+    <div class="f"><label for="fm">형태</label><select id="fm"><option value="corp">법인</option><option value="ind">개인</option></select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="yr">업력 (년)</label><input id="yr" type="number" min="0" step="1" value="9"></div>
+    <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1" value="2"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="ind">주업종</label><select id="ind"><option value="mfg">제조업 (업소용 설비 수리 포함 가능)</option><option value="con">건설업 (설비·배관 공사)</option><option value="food">음식점·카페</option><option value="svc" selected>서비스·기타</option></select></div>
+    <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5" value="3.5"></div>
+  </div>
+  <div class="f"><label for="on">온라인 창구</label><select id="on"><option value="none">아직 없음</option><option value="svc">서비스 예약 가능 (네이버 예약 등)</option><option value="goods">상품 온라인 판매</option></select></div>
+  <fieldset><legend>관심 분야</legend><div class="chips">
+    <label><input type="checkbox" id="i1" checked>홍보·마케팅</label>
+    <label><input type="checkbox" id="i2">설비·작업장</label>
+    <label><input type="checkbox" id="i3">새 서비스 개발</label>
+  </div></fieldset>
+  <button type="button" id="rs">조건 초기화</button>
+</form>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;margin-bottom:16px}
+.sum h2{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.1;flex:1 1 280px}
+.k{display:flex;gap:18px}
+.k div{font-size:13px;color:var(--mute)}
+.k b{display:block;font-size:30px;line-height:1.1;color:var(--ink)}
+.k .a b{color:var(--ok)}.k .w b{color:var(--warn)}
+.grp{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--mute)}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:8px}
+.card.no{opacity:.7}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.top h3{margin:0;font-size:18px;line-height:1.3}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;white-space:nowrap}
+.ok .tag{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chk .tag{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.no .tag{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}
+.meta strong{color:var(--ink);font-weight:600}
+.card a{color:inherit;font-size:14px;font-weight:600;text-underline-offset:3px}
+.big{font-size:17px;font-weight:700;color:var(--ink)}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.foot{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+</style>
+<section aria-live="polite">
+  <div class="sum"><h2 id="hd">검토 결과</h2><div class="k"><div class="a"><b id="na">0</b>추천</div><div class="w"><b id="nw">0</b>확인 필요</div><div><b id="nn">0</b>해당 없음</div></div></div>
+  <div class="grp">추천</div><div class="cards" id="ga"></div>
+  <div class="grp">확인 필요</div><div class="cards" id="gw"></div>
+  <details><summary>해당 없음 보기</summary><div class="cards" id="gn"></div></details>
+  <p class="foot">2026년 공고와 보도 기준입니다. 2027년 공고에서 금액, 일정, 자격이 바뀔 수 있습니다. 모든 사업은 심사를 거치며 선정을 보장하지 않습니다. 소상공인 여부는 업종별 매출 기준까지 확인해야 합니다.</p>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// 소상공인: 제조·건설 10인 미만, 그 외 5인 미만
+const small=c=>c.st<((c.ind==='mfg'||c.ind==='con')?10:5);
+
+// r(c) → [상태, 이유들]  상태: ok | chk | no
+const P=[
+{n:'소상공인 온라인판로 · 콘텐츠 제작',sup:'홍보영상·숏폼 제작',amt:'메뉴판 사업 합산 국비 최대 600만원(국비 90%)',when:'2026년 3월 1차, 5~6월 2차, 연중 차수별 모집',url:'https://fanfandaero.kr',tag:'i1',
+ r:c=>{if(!small(c))return['no',['상시 근로자 수가 소상공인 기준을 넘습니다']];
+  const w=['소상공인 기준을 충족합니다','서비스 예약이 가능한 소상공인도 대상입니다'];let s='ok';
+  if(c.on==='none'){s='chk';w.push('온라인 예약·판매 창구를 먼저 만들어야 합니다')}
+  if(c.fm==='corp'){s='chk';w.push('법인 신청 가능 여부는 공고로 확인합니다')}
+  return[s,w]}},
+{n:'소상공인 온라인판로 · 상세페이지 제작',sup:'상품 촬영과 상세페이지',amt:'국비 90%, 메뉴판 사업 합산 최대 600만원',when:'2026년 3월, 5~6월 등 차수별',url:'https://fanfandaero.kr',tag:'i1',
+ r:c=>{if(!small(c))return['no',['소상공인 기준을 넘습니다']];
+  if(c.on!=='goods')return['no',['온라인으로 파는 일반 소비자용 상품이 있어야 합니다']];
+  return['ok',['소상공인 기준을 충족합니다','온라인 판매 상품이 있습니다']]}},
+{n:'강한 소상공인 성장지원 (소상공인 도약 지원)',sup:'새 비즈니스 모델의 사업화 자금, 멘토링',amt:'단계별 선발, 최대 1억원',when:'2026년 4월 1~24일',url:'https://www.sbiz24.kr',tag:'i3',
+ r:c=>{if(!small(c))return['no',['소상공인 기준을 넘습니다']];
+  return c.i3?['ok',['소상공인 기준을 충족합니다','새 서비스가 있어야 심사에서 설득됩니다','경쟁이 세고 발표 오디션이 있습니다']]
+  :['chk',['소상공인 기준은 충족합니다','기존 사업 그대로는 약합니다. 새 서비스 계획이 필요합니다']]}},
+{n:'부산 소상공인 온라인마케팅 활성화',sup:'이미 쓴 온라인 광고비 사후 지원',amt:'업체당 최대 50만원',when:'2026년 4월 10일~10월 31일',url:'https://www.busan.go.kr/depart/ecnmsmileproject',tag:'i1',
+ r:c=>c.rg!=='busan'?['no',['부산에 사업자등록이 있어야 합니다']]:!small(c)?['no',['소상공인 기준을 넘습니다']]
+  :['ok',['부산 소상공인입니다','광고를 먼저 집행하고 증빙을 내야 합니다']]},
+{n:'부산 브랜드 및 지식서비스 품질개선',sup:'브랜드·책자·영상·상표출원 중 선택',amt:'분야별 60만~200만원, 부가세 자부담',when:'2026년 6월부터, 예산 소진 시 마감',url:'https://www.busan.go.kr/depart/ecnmsmileproject',tag:'i1',
+ r:c=>c.rg!=='busan'?['no',['부산 사업장 소상공인 대상입니다']]:!small(c)?['no',['소상공인 기준을 넘습니다']]
+  :['ok',['부산 소상공인입니다','온라인판로와 쓰임을 나눠야 합니다']]},
+{n:'홍보영상 제작 및 온라인 게시 지원',sup:'3~5분 제품·매장 홍보영상 제작과 게시',amt:'30개사 선정',when:'2026년 8월~9월 초',url:'https://thevc.kr/grants/18f9873d842ad2e3b518eae0',tag:'i1',
+ r:c=>!small(c)?['no',['소상공인 기준을 넘습니다']]:['ok',['소상공인 기준을 충족합니다','선정 규모가 작습니다']]},
+{n:'소공인 클린제조환경조성',sup:'작업장 안전·환경·에너지 개선',amt:'국비 70%, 안전 분야 국비 최대 630만원',when:'2026년 4월 30일~6월 2일',url:'https://thevc.kr/grants/a672f11000c4d540cdb5eccb',tag:'i2',
+ r:c=>c.ind!=='mfg'?['no',['주업종이 제조업(C10~C34)이어야 합니다']]:c.st>=10?['no',['상시 근로자 10인 미만이어야 합니다']]
+  :['chk',['제조업 소공인 조건에 해당할 수 있습니다','업종코드와 매출 비중으로 소공인 인정 여부를 확인합니다','자부담 30% 이상이 듭니다']]},
+{n:'소공인 스마트제조 (스마트공방)',sup:'스마트장비, 소프트웨어 도입',amt:'정부지원금 최대 3,600만원',when:'2026년 5~6월, 추가모집 6~7월',url:'https://thevc.kr/grants/b12f9817304ce8c62b68f28c',tag:'i2',
+ r:c=>c.ind!=='mfg'?['no',['제조업 소공인 대상입니다']]:c.rv>=2?['chk',['제조업 소공인일 수 있습니다','2026년 추가모집은 매출 2억원 미만이었습니다. 본모집 조건을 확인합니다']]
+  :['ok',['제조업 소공인 조건과 매출 기준에 맞습니다']]},
+{n:'스마트상점 기술보급',sup:'키오스크·사이니지 등 기술 구입, 경영 S/W 구독',amt:'구입형 국비 70%, 최대 500만원 / S/W형 연 30만원',when:'2026년 3월, 8~9월',url:'https://www.sbiz.or.kr/smst/index.do',tag:'i2',
+ r:c=>!small(c)?['no',['소상공인 기준을 넘습니다']]:c.ind==='food'?['ok',['매장형 소상공인에 잘 맞습니다']]
+  :['chk',['소상공인이면 신청할 수 있습니다','매장 손님용 기술이 많아 출장·수리 업종에는 쓸 곳이 적습니다']]},
+{n:'중소기업 마케팅 역량강화 매칭지원',sup:'컨설팅, 홍보·광고, AI 콘텐츠 제작',amt:'기업별 금액은 공고 확인',when:'2026년 3~10월 예정',url:'https://www.fanfandaero.kr',tag:'i1',
+ r:c=>['chk',['중소기업 대상입니다','세부 자격과 금액을 공고로 확인합니다']]},
+{n:'부산 소상공인 경영전략컨설팅',sup:'마케팅, 법률·노무, 세무·회계 전문 상담',amt:'현금 아닌 컨설팅 지원',when:'2026년 연중, 예산 소진 시까지',url:'https://www.busan.go.kr/depart/ecnmsmileproject',tag:'',
+ r:c=>c.rg!=='busan'?['no',['부산 소상공인 대상입니다']]:!small(c)?['no',['소상공인 기준을 넘습니다']]:['ok',['부산 소상공인입니다']]},
+{n:'창업도약패키지',sup:'도약기 창업기업 사업화 자금',amt:'사업화 자금, 투자 연계',when:'2027년 상반기 예정',url:'https://www.k-startup.go.kr',tag:'i3',
+ r:c=>(c.yr>3&&c.yr<=7)?['chk',['업력 3년 초과 7년 이내에 해당합니다','법인 전환 이력은 창업 인정 여부를 확인합니다']]:['no',['업력 3년 초과 7년 이내 기업 대상입니다']]},
+{n:'초기창업패키지',sup:'초기 창업기업 사업화 자금',amt:'사업화 자금, 실증, 판로',when:'2027년 상반기 예정',url:'https://www.k-startup.go.kr',tag:'i3',
+ r:c=>c.yr<=3?['chk',['업력 3년 이내입니다','동일 업종 법인 전환은 창업으로 보지 않을 수 있습니다']]:['no',['창업 3년 이내 기업 대상입니다']]}
+];
+
+const card=(p,s,w)=>`<article class="card ${s}"><div class="top"><h3>${esc(p.n)}</h3><span class="tag">${s==='ok'?'추천':s==='chk'?'확인 필요':'해당 없음'}</span></div>
+<div class="big">${esc(p.sup)}</div>
+<ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<div class="meta"><span><strong>지원</strong> ${esc(p.amt)}</span><span><strong>2026년 접수</strong> ${esc(p.when)}</span></div>
+<a href="${esc(p.url)}" target="_blank" rel="noopener">공고 보러 가기</a></article>`;
+
+function run(){
+  const c={rg:$('rg').value,fm:$('fm').value,yr:+$('yr').value||0,st:+$('st').value||0,ind:$('ind').value,rv:+$('rv').value||0,on:$('on').value,i1:$('i1').checked,i2:$('i2').checked,i3:$('i3').checked};
+  const out={ok:[],chk:[],no:[]};
+  for(const p of P){const[s,w]=p.r(c);out[s].push({p,s,w,pri:p.tag&&c[p.tag]?0:1})}
+  for(const k in out)out[k].sort((a,b)=>a.pri-b.pri);
+  $('ga').innerHTML=out.ok.map(x=>card(x.p,x.s,x.w)).join('')||'<p>조건에 바로 맞는 사업이 없습니다. 확인 필요 항목을 보세요.</p>';
+  $('gw').innerHTML=out.chk.map(x=>card(x.p,x.s,x.w)).join('')||'<p>없음</p>';
+  $('gn').innerHTML=out.no.map(x=>card(x.p,x.s,x.w)).join('');
+  $('na').textContent=out.ok.length;$('nw').textContent=out.chk.length;$('nn').textContent=out.no.length;
+  const co=$('co').value.trim();
+  $('hd').textContent=(co?co+'에':'이 조건에')+' 맞는 지원사업';
+}
+$('f').addEventListener('input',run);
+$('f').addEventListener('change',run);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('rs').addEventListener('click',()=>{$('f').reset();run()});
+addEventListener('claude:export',e=>e.detail.setRows('#ga',P.map(p=>({사업:p.n,지원:p.amt,접수:p.when,링크:p.url}))));
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
