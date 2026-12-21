@@ -31,6 +31,7 @@ form{background:var(--card);border:1px solid var(--line);border-radius:14px;padd
 @media(min-width:861px){form{position:sticky;top:16px}}
 label,legend{font-size:14px;font-weight:600;color:var(--mute)}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+input:disabled,select:disabled{opacity:.45}
 input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:3px solid var(--sand);outline-offset:1px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -49,7 +50,7 @@ button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1p
     <div class="f"><label for="fm">형태</label><select id="fm"><option value="">선택</option><option value="pre">예비창업자 (사업자 없음)</option><option value="ind">개인사업자</option><option value="corp">법인</option></select></div>
   </div>
   <div class="row">
-    <div class="f"><label for="yr">업력</label><select id="yr"><option value="">선택</option><option value="pre">예비창업</option><option value="u3">창업 3년 이내</option><option value="m7">창업 3~7년</option><option value="o7">창업 7년 초과</option></select></div>
+    <div class="f"><label for="yr">업력</label><select id="yr"><option value="">선택</option><option value="u3">창업 3년 이내</option><option value="m7">창업 3~7년</option><option value="o7">창업 7년 초과</option></select></div>
     <div class="f"><label for="st">상시 근로자 (명)</label><input id="st" type="number" min="0" step="1"></div>
   </div>
   <div class="row">
@@ -175,10 +176,11 @@ const card=(p,s,w)=>`<article class="card ${s}"><div class="top"><h3>${esc(p.n)}
 
 let last=null;
 function run(){
-  const pre=$('fm').value==='pre'||$('yr').value==='pre';
-  const need=['rg','yr','ind'].concat(pre?[]:['st']).filter(i=>$(i).value==='');
+  const pre=$('fm').value==='pre';
+  for(const i of['yr','st']){$(i).disabled=pre;if(pre)$(i).value=''}
+  const need=['rg','ind'].concat(pre?[]:['yr','st']).filter(i=>$(i).value==='');
   if(need.length){
-    $('ga').innerHTML='<p>지역, 업력, 주업종, 상시 근로자를 입력하면 결과가 나옵니다. 예비창업자는 근로자 수를 비워도 됩니다.</p>';
+    $('ga').innerHTML='<p>지역, 업력, 주업종, 상시 근로자를 입력하면 결과가 나옵니다. 예비창업자는 형태에서 고르면 업력과 근로자 칸이 꺼집니다.</p>';
     $('gw').innerHTML='';$('gn').innerHTML='';
     $('na').textContent=$('nw').textContent=$('nn').textContent='0';
     $('cal').innerHTML='';last=null;
