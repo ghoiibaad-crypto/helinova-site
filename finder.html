@@ -57,6 +57,7 @@ button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1p
     <div class="f"><label for="ind">주업종</label><select id="ind"><option value="">선택</option><option value="mfg">제조·하드웨어</option><option value="sw">소프트웨어·앱·AI</option><option value="bio">바이오·헬스케어</option><option value="food">식품·외식</option><option value="com">유통·커머스</option><option value="edu">교육·콘텐츠</option><option value="svc">서비스·기타</option></select></div>
     <div class="f"><label for="rv">연매출 (억 원)</label><input id="rv" type="number" min="0" step="0.5"></div>
   </div>
+  <div class="f"><label for="ag">대표자 나이 (선택)</label><select id="ag"><option value="">선택</option><option value="y">만 39세 이하</option><option value="o">만 40세 이상</option></select></div>
   <div class="f"><label for="on">온라인 판매·예약 (선택)</label><select id="on"><option value="">선택</option><option value="none">아직 없음</option><option value="svc">서비스 예약 가능 (네이버 예약 등)</option><option value="goods">상품 온라인 판매</option></select></div>
   <fieldset><legend>결격 사유</legend><div class="chips"><label><input type="checkbox" id="tx">국세·지방세 체납 있음</label></div></fieldset>
   <fieldset><legend>필요한 자금</legend><div class="chips">
@@ -120,6 +121,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // 소상공인: 제조 10인 미만, 그 외 5인 미만
 const small=c=>!c.pre&&c.st<(c.ind==='mfg'?10:5);
 
+const yg=(c,w)=>c.ag==='o'?['no',['만 39세 이하 청년 대상입니다']]:c.ag==='y'?['ok',w]:['chk',w.concat(['대표자가 만 39세 이하인지 확인합니다'])];
 // r(c) → [상태, 이유들]  상태: ok | chk | no
 const P=[
 {n:'소상공인 온라인판로 · 콘텐츠 제작',m:[3,5,6],sup:'홍보영상·숏폼 제작',amt:'메뉴판 사업 합산 국비 최대 600만원(국비 90%)',when:'2026년 3월 1차, 5~6월 2차, 연중 차수별 모집',url:'https://fanfandaero.kr',tag:'i1',
@@ -160,12 +162,30 @@ const P=[
  r:c=>['chk',['중소기업 대상입니다','세부 자격과 금액을 공고로 확인합니다']]},
 {n:'부산 소상공인 경영전략컨설팅',sup:'마케팅, 법률·노무, 세무·회계 전문 상담',amt:'현금 아닌 컨설팅 지원',when:'2026년 연중, 예산 소진 시까지',url:'https://www.busan.go.kr/depart/ecnmsmileproject',tag:'',
  r:c=>c.rg!=='busan'?['no',['부산 소상공인 대상입니다']]:!small(c)?['no',['소상공인 기준을 넘습니다']]:['ok',['부산 소상공인입니다']]},
+{n:'오늘전통 청년 예비 창업아이디어 공모',m:[6,7],sup:'전통문화 아이템 구체화, 해커톤, 멘토링, 상금',amt:'수상 규모별 상금 (공고 확인)',when:'2026년 6~7월',url:'https://thevc.kr/grants/0a081596e97e1b36e1800db5',tag:'i3',
+ su:1,r:c=>!c.pre?['no',['사업체가 없는 예비창업자 대상입니다']]:['sw','bio'].includes(c.ind)?['no',['전통문화 분야 아이템 대상입니다']]:yg(c,['예비창업자 대상입니다','전통문화 분야 아이템이어야 합니다 (예: 사찰음식, 전통식품)'])},
+{n:'오늘전통 청년 초기창업기업',m:[3,4],sup:'전통문화 초기기업 사업화 자금, 보육, 투자연계',amt:'14개사, 기업당 평균 3,500만원 (최대 3년 지원 가능)',when:'2026년 3~4월',url:'https://www.venturesquare.net/announcement/1075260',tag:'i3',
+ su:1,r:c=>c.yr!=='u3'?['no',['초기 창업기업 대상입니다. 예비창업자는 예비 창업아이디어 공모를 봅니다']]:['sw','bio'].includes(c.ind)?['no',['전통문화 분야 아이템 대상입니다']]:yg(c,['초기 창업기업 대상입니다','전통문화 분야 아이템이어야 합니다'])},
+{n:'K-푸드 창업사관학교',m:[2],sup:'식품 분야 시제품 제작, 사업화 지원',amt:'공고 확인',when:'2026년 2월 공고',url:'https://www.venturesquare.net/announcement/1038108',tag:'i3',
+ su:1,r:c=>c.ind!=='food'?['no',['식품 분야 창업자 대상입니다']]:(c.pre||c.yr==='u3')?yg(c,['식품 분야 혁신 창업자 대상입니다','시제품 제작부터 지원합니다']):['no',['식품 분야 예비·초기 창업자 대상입니다']]},
+{n:'로컬기업 육성사업 (구 로컬크리에이터)',m:[4],sup:'지역 자원·문화를 활용한 로컬 비즈니스 육성',amt:'권역별 공고 확인',when:'2026년 4월, 권역별 모집',url:'https://www.venturesquare.net/announcement/1075986',tag:'i3',
+ su:1,r:c=>['sw','bio'].includes(c.ind)?['no',['지역 자원·문화 기반 아이템 대상입니다']]:['chk',['지역의 자원·문화와 아이디어를 결합한 사업이어야 합니다',c.rg==='busan'?'부산은 동남권 주관기관이 모집합니다':'지역 권역별 주관기관을 확인합니다','예비창업자 신청 가능 여부는 권역 공고로 확인합니다']]},
+{n:'청년창업사관학교',m:[1,2],sup:'사업화 자금, 창업 공간, 교육·코칭',amt:'평균 7천만원, 최대 1억원',when:'2026년 1~2월',url:'https://www.nextunicorn.kr/support-programs/316cee50cba2f6d7',tag:'i3',
+ su:1,r:c=>c.pre?['no',['창업 3년 이내 기업 대표 대상입니다']]:c.yr!=='u3'?['no',['창업 3년 이내 기업 대상입니다']]:yg(c,['창업 3년 이내 기업입니다','혁신기술·유망 아이템 중심으로 선발합니다'])},
+{n:'예비관광벤처',m:[2,3,4,5],sup:'관광 예약 플랫폼, 체험·미식 테마여행 등 관광 아이템 사업화',amt:'기업당 3천만~7천만원, 멘토링·투자유치',when:'2026년 2~3월(17회), 4~5월(18회)',url:'https://www.venturesquare.net/announcement/1079264',tag:'i3',
+ su:1,r:c=>!c.pre?['no',['사업자등록증이 없는 예비창업자 대상입니다. 창업 3년 이내면 초기관광벤처를 봅니다']]:['chk',['사업자등록이 없는 예비창업자 대상입니다','관광 아이템이어야 합니다 (예: 외국인 사찰음식 체험 예약, 미식 테마여행)','청년 가점이 있습니다']]},
+{n:'초기관광벤처',m:[2,3,4,5],sup:'창업 3년 이내 관광기업 사업화',amt:'공고 확인',when:'2026년 2~3월(17회), 4~5월(18회)',url:'https://www.venturesquare.net/announcement/1079265',tag:'i3',
+ su:1,r:c=>c.yr!=='u3'?['no',['창업 3년 이내 관광기업 대상입니다']]:['chk',['창업 3년 이내 기업입니다 (개인·법인 모두 가능)','관광 아이템이어야 합니다','수도권 외 지역, 만 39세 이하 대표는 우대가 있습니다']]},
+{n:'부산관광스타트업 공모전',m:[3],sup:'관광 분야 창업 아이디어 사업화 자금, 아카데미',amt:'사업화 자금 차등 지원 (공고 확인)',when:'2026년 3월',url:'https://www.venturesquare.net/announcement/1056492',tag:'i3',
+ su:1,r:c=>c.rg!=='busan'?['no',['부산 관광 분야 (예비)창업자 대상입니다']]:['chk',['부산 관광 분야 (예비)창업자 대상입니다','관광과 연결되는 아이템이어야 합니다','업력 기준은 공고로 확인합니다']]},
+{n:'농식품 벤처육성 지원사업',m:[1,2],sup:'농산업·식품 분야 기술기반 예비창업자·창업기업 육성',amt:'공고 확인',when:'2026년 1월 공고 (예비창업자·창업기업 부문)',url:'https://www.venturesquare.net/announcement/1035139',tag:'i3',
+ su:1,r:c=>!['food','bio'].includes(c.ind)?['no',['농산업·식품 분야 대상입니다']]:c.yr==='o7'?['no',['예비창업자와 창업기업 대상입니다']]:['chk',['농산업·식품 분야입니다','첨단 기술기반 아이템이어야 합니다. 단순 제조·외식은 약합니다',c.pre?'예비창업자 부문으로 신청합니다':'창업기업 부문의 업력 기준을 공고로 확인합니다']]},
 {n:'창업도약패키지',sup:'도약기 창업기업 사업화 자금',amt:'사업화 자금, 투자 연계',when:'2027년 상반기 예정',url:'https://www.k-startup.go.kr',tag:'i3',
  su:1,r:c=>c.yr==='m7'?['ok',['업력 3년 초과 7년 이내에 해당합니다','기존 사업을 이어받은 동일 업종 법인은 창업으로 보지 않을 수 있습니다']]:['no',['업력 3년 초과 7년 이내 기업 대상입니다']]},
 {n:'초기창업패키지',sup:'초기 창업기업 사업화 자금',amt:'사업화 자금, 실증, 판로',when:'2027년 상반기 예정',url:'https://www.k-startup.go.kr',tag:'i3',
- su:1,r:c=>c.pre?['no',['사업자등록 후 3년 이내 기업 대상입니다. 예비창업자는 예비창업패키지를 봅니다']]:c.yr==='u3'?['ok',['업력 3년 이내입니다','기존 사업을 이어받은 동일 업종 법인은 창업으로 보지 않을 수 있습니다']]:['no',['창업 3년 이내 기업 대상입니다']]},
-{n:'예비창업패키지',m:[3],sup:'창업 아이템 사업화 자금, 교육·멘토링',amt:'사업화 자금 (금액은 공고 확인)',when:'2026년 2월 말 공고, 3월 접수',url:'https://www.k-startup.go.kr',tag:'i3',
- su:1,r:c=>c.pre?['ok',['사업자등록이 없는 예비창업자 대상입니다']]:['no',['사업자등록 전인 예비창업자만 신청할 수 있습니다']]}
+ su:1,r:c=>c.pre?['no',['사업자등록 후 3년 이내 기업 대상입니다. 예비창업자는 모두의 창업을 봅니다']]:c.yr==='u3'?['ok',['업력 3년 이내입니다','기존 사업을 이어받은 동일 업종 법인은 창업으로 보지 않을 수 있습니다']]:['no',['창업 3년 이내 기업 대상입니다']]},
+{n:'모두의 창업 (예비창업패키지 통합)',m:[3,4,5,8,9],sup:'아이디어 단계부터 라운드별 사업화 자금, 멘토링',amt:'라운드별 사업화 자금 (2027년 금액은 공고 확인)',when:'2026년 3~5월 1차, 8월 2차 / 2027년 공고 확인',url:'https://www.k-startup.go.kr',tag:'i3',
+ su:1,r:c=>c.pre?['ok',['예비창업자 지원이 2027년부터 이 사업으로 통합될 예정입니다','라운드(오디션) 방식으로 선발합니다','일반·기술트랙과 로컬트랙이 있습니다']]:['chk',['예비창업자 중심 사업입니다','사업자가 있는 경우 참여 자격을 공고로 확인합니다']]}
 ];
 
 const card=(p,s,w)=>`<article class="card ${s}"><div class="top"><h3>${esc(p.n)}</h3><span class="tag">${s==='ok'?'추천':s==='chk'?'확인 필요':'해당 없음'}</span></div>
@@ -186,7 +206,7 @@ function run(){
     $('cal').innerHTML='';last=null;
     $('hd').textContent='조건을 입력해 주세요';return;
   }
-  const c={pre,rg:$('rg').value,fm:$('fm').value||'ind',yr:$('yr').value,st:+$('st').value||0,ind:$('ind').value,rv:$('rv').value===''?null:+$('rv').value,on:$('on').value||'none',i1:$('i1').checked,i2:$('i2').checked,i3:$('i3').checked,tx:$('tx').checked};
+  const c={pre,rg:$('rg').value,fm:$('fm').value||'ind',yr:$('yr').value,st:+$('st').value||0,ind:$('ind').value,rv:$('rv').value===''?null:+$('rv').value,on:$('on').value||'none',i1:$('i1').checked,i2:$('i2').checked,i3:$('i3').checked,tx:$('tx').checked,ag:$('ag').value};
   const out={ok:[],chk:[],no:[]};
   for(const p of P){const[s,w]=c.tx?['no',['세금 체납이 있으면 대부분의 지원사업에서 제외됩니다. 완납 후 신청할 수 있습니다']]:(c.pre&&!p.su)?['no',['예비창업자는 사업자등록 후 신청할 수 있습니다']]:p.r(c);out[s].push({p,s,w,pri:p.tag&&c[p.tag]?0:1})}
   for(const k in out)out[k].sort((a,b)=>a.pri-b.pri);
